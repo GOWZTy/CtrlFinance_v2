@@ -1,0 +1,18 @@
+{
+  "name": "Controle Financeiro",
+  "short_name": "CtrlFinance",
+  "description": "Gerencie seus empréstimos e gastos do cartão de crédito de forma simples e organizada.",
+  "start_url": "./CtrlFinance.html",
+  "display": "standalone",
+  "background_color": "#080810",
+  "theme_color": "#080810",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

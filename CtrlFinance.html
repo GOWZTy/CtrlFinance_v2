@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#080810">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>Controle Financeiro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080810;
+  --card:#101018;
+  --card2:#181828;
+  --card3:#1E1E30;
+  --sheet-bg:#0E0E1C;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --green:#0FD672;
+  --green-d:rgba(15,214,114,0.13);
+  --amber:#F5A623;
+  --amber-d:rgba(245,166,35,0.13);
+  --red:#FF4F4F;
+  --red-d:rgba(255,79,79,0.13);
+  --blue:#5B91F5;
+  --blue-d:rgba(91,145,245,0.13);
+  --text:#EEEEF8;
+  --text2:#8080A8;
+  --text3:#3A3A5A;
+  --r:14px;--r-sm:10px;
+}
+[data-theme="light"]{
+  --bg:#F2F2F7;
+  --card:#FFFFFF;
+  --card2:#F0F0F6;
+  --card3:#E5E5EE;
+  --sheet-bg:#FFFFFF;
+  --border:rgba(0,0,0,0.08);
+  --border2:rgba(0,0,0,0.14);
+  --green:#09A855;
+  --green-d:rgba(9,168,85,0.1);
+  --amber:#C47E08;
+  --amber-d:rgba(196,126,8,0.1);
+  --red:#D93535;
+  --red-d:rgba(217,53,53,0.1);
+  --blue:#3366E0;
+  --blue-d:rgba(51,102,224,0.1);
+  --text:#111118;
+  --text2:#60607A;
+  --text3:#AAAABE;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;padding-bottom:20px;overflow-x:hidden}
+/* Header */
+.hdr{padding:env(safe-area-inset-top,0px) 20px 0;padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.hdr-title{font-size:24px;font-weight:700;letter-spacing:-0.5px}
+.hdr-date{font-size:12px;color:var(--text2);margin-top:3px}
+.hdr-badge{background:var(--green-d);color:var(--green);font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;border:1px solid rgba(15,214,114,0.2)}
+/* Stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 15px}
+.stat-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px}
+.stat-val{font-size:18px;font-weight:700}
+.stat-val.g{color:var(--green)}.stat-val.a{color:var(--amber)}.stat-val.r{color:var(--red)}.stat-val.b{color:var(--blue)}
+/* Filter tabs */
+.tabs{display:flex;gap:6px;padding:0 20px 16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:500;border:1px solid var(--border);color:var(--text2);background:var(--card);cursor:pointer;white-space:nowrap;transition:all .15s}
+.tab.active{background:var(--card2);border-color:var(--border2);color:var(--text)}
+/* Section */
+.sec-lbl{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em;padding:0 20px 10px}
+/* Loan cards */
+.loans{padding:0 20px;display:flex;flex-direction:column;gap:8px}
+.loan-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:background .15s;position:relative;overflow:hidden}
+.loan-card:active{background:var(--card2)}
+.loan-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%}
+.loan-card.green::before{background:var(--green)}.loan-card.amber::before{background:var(--amber)}.loan-card.red::before{background:var(--red)}.loan-card.gray::before{background:var(--text3)}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px}
+.lc-name{font-size:16px;font-weight:600}
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.badge.p{background:var(--blue-d);color:var(--blue)}.badge.a{background:var(--amber-d);color:var(--amber)}
+.lc-sub{font-size:13px;color:var(--text2);margin-bottom:12px}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;margin:6px 0;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .4s}
+.prog-fill.g{background:var(--green)}.prog-fill.a{background:var(--amber)}.prog-fill.r{background:var(--red)}
+.prog-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.prog-text{color:var(--text2)}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px}
+.status-pill.g{background:var(--green-d);color:var(--green)}.status-pill.r{background:var(--red-d);color:var(--red)}.status-pill.gray{background:var(--card2);color:var(--text2)}.status-pill.b{background:var(--blue-d);color:var(--blue)}
+.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+/* Empty */
+.empty{text-align:center;padding:60px 20px}
+.empty-ico{font-size:50px;margin-bottom:16px}
+.empty-t{font-size:17px;font-weight:600;margin-bottom:6px}
+.empty-s{font-size:14px;color:var(--text2);line-height:1.6}
+/* Overlay */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:flex-end;backdrop-filter:blur(6px)}
+.ov.show{display:flex}
+.sheet{background:var(--sheet-bg);border-radius:24px 24px 0 0;width:100%;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom,0px)}
+.handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 4px}
+.sheet-hdr{display:flex;justify-content:space-between;align-items:center;padding:8px 20px 16px;border-bottom:1px solid var(--border)}
+.sheet-title{font-size:18px;font-weight:700}
+.close-btn{width:32px;height:32px;border-radius:50%;background:var(--card2);border:none;color:var(--text2);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.sheet-body{padding:20px}
+/* Form */
+.fg{margin-bottom:14px}
+.fl{font-size:13px;color:var(--text2);margin-bottom:6px;display:block;font-weight:500}
+.fi,.fs,.fta{width:100%;padding:12px 14px;background:var(--card2);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:inherit;font-size:15px;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--green)}
+.fta{resize:none;min-height:80px;line-height:1.5}
+.fs option{background:var(--card2)}
+.type-tog{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.type-btn{padding:11px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--card2);color:var(--text2);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:center;transition:all .15s}
+.type-btn.on{background:var(--blue-d);border-color:var(--blue);color:var(--blue)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fi-calc{background:var(--card3);color:var(--green);font-weight:600}
+.btn-p,.btn-s,.btn-d{width:100%;padding:14px;border-radius:var(--r-sm);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:opacity .15s;margin-top:8px;border:none}
+.btn-p{background:var(--green);color:#000}.btn-p:active{opacity:.85}
+.btn-s{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.btn-d{background:var(--red-d);color:var(--red);border:1px solid rgba(255,79,79,.2)}
+/* Detail */
+.detail-hero{padding:20px;border-bottom:1px solid var(--border)}
+.det-name{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.det-meta{font-size:13px;color:var(--text2);margin-top:4px}
+.big-val{font-size:30px;font-weight:700;margin-top:14px;letter-spacing:-.5px}
+.big-lbl{font-size:12px;color:var(--text2);margin-bottom:4px}
+.info-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.info-i{background:var(--card2);border-radius:var(--r-sm);padding:12px 13px}
+.info-lbl{font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.info-val{font-size:15px;font-weight:600}
+.div{height:1px;background:var(--border);margin:20px 0}
+.sub-lbl{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px}
+/* Progress chips for parcelado */
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.chip{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;transition:all .15s;border:none;font-family:inherit}
+.chip.paid{background:var(--green-d);color:var(--green)}
+.chip.unpaid{background:var(--card3);color:var(--text3)}
+.chip.late{background:var(--red-d);color:var(--red)}
+/* Payment list */
+.pay-list{display:flex;flex-direction:column;gap:7px}
+.pay-item{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:var(--r-sm);padding:12px 13px}
+.pay-left .pay-lbl{font-size:14px;font-weight:500}
+.pay-left .pay-dt{font-size:12px;color:var(--text2);margin-top:2px}
+.pay-val{font-size:16px;font-weight:700;color:var(--green)}
+.pay-del{background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px 8px;line-height:1;transition:color .15s;border-radius:6px}
+.pay-del:active{color:var(--red)}
+.pay-del.pending{color:var(--red);font-size:13px;font-weight:700;background:var(--red-d);padding:5px 9px}
+.btn-x{background:var(--blue-d);color:var(--blue);border:1px solid rgba(91,145,245,.2)}
+/* Confirm */
+.conf-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:center;justify-content:center;padding:24px}
+.conf-ov.show{display:flex}
+.conf-box{background:var(--sheet-bg);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:100%;max-width:320px}
+.conf-t{font-size:17px;font-weight:700;margin-bottom:8px}
+.conf-s{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:20px}
+.conf-acts{display:flex;gap:8px}
+.conf-acts button{flex:1;padding:13px;border-radius:var(--r-sm);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;border:none}
+.conf-cancel{background:var(--card2);color:var(--text)}
+.conf-ok{background:var(--red);color:#fff}
+/* Settings */
+.set-item{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-sm);padding:16px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:background .15s}
+.set-item:active{background:var(--card3)}
+.set-ico{font-size:22px;flex-shrink:0;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.set-ico.grn{background:var(--green-d)}
+.set-ico.blu{background:var(--blue-d)}
+.set-ico.red{background:var(--red-d)}
+.set-info{flex:1;min-width:0}
+.set-name{font-size:15px;font-weight:600}
+.set-desc{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.4}
+.set-arrow{color:var(--text3);font-size:18px;flex-shrink:0}
+.set-section{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;margin-top:6px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px)+16px);left:50%;transform:translateX(-50%) translateY(-100px);background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:14px 20px;font-size:14px;font-weight:500;z-index:600;box-shadow:0 8px 32px rgba(0,0,0,0.4);transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s;display:flex;align-items:center;gap:10px;max-width:90vw;opacity:0;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
+.toast.ok{border-color:rgba(15,214,114,0.3)}
+.toast.err{border-color:rgba(255,79,79,0.3)}
+/* Views & Nav */
+.view-section { display: none; }
+.view-section.active { display: block; animation: fade .3s; }
+@keyframes fade { from{opacity:0} to{opacity:1} }
+.top-nav { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+.top-nav-btn { flex: 1; padding: 10px; border-radius: 20px; font-size: 14px; font-weight: 600; border: 1px solid var(--border); color: var(--text2); background: var(--card); cursor: pointer; transition: all .15s; font-family: inherit; }
+.top-nav-btn.active { background: var(--card2); border-color: var(--border2); color: var(--text); }
+</style>
+<!-- ExcelJS for real Excel export with full styling -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+</head>
+<body>
+
+<!-- Main Header -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title" id="main-hdr-title">Empréstimos</div>
+      <div class="hdr-date" id="hdr-date"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="hdr-badge" id="hdr-badge">0 ativos</div>
+      <button id="theme-btn" onclick="toggleTheme()" style="background:var(--card);border:1px solid var(--border);color:var(--text2);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0">🌙</button>
+      <button onclick="openSheet('ov-settings')" style="background:var(--card);border:1px solid var(--border);color:var(--text2);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0">⚙️</button>
+      <button onclick="handleAddClick()" style="background:var(--green);border:none;color:#000;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px;line-height:1;flex-shrink:0;box-shadow:0 2px 8px rgba(15,214,114,0.3)">+</button>
+    </div>
+  </div>
+  <div class="top-nav">
+    <button class="top-nav-btn active" onclick="switchView('loans', this)">💰 Empréstimos</button>
+    <button class="top-nav-btn" onclick="switchView('gastos', this)">💳 Gastos</button>
+  </div>
+</div>
+
+<!-- Main Screen -->
+<div id="view-loans" class="view-section active">
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-filter="todos">Todos</div>
+    <div class="tab" data-filter="ativo">Em dia</div>
+    <div class="tab" data-filter="atrasado">Atrasados</div>
+    <div class="tab" data-filter="quitado">Quitados</div>
+  </div>
+  <div class="sec-lbl" id="sec-lbl"></div>
+  <div class="loans" id="loan-list"></div>
+</div>
+
+<div id="view-gastos" class="view-section">
+  <div class="stats" id="stats-gastos">
+    <!-- Gastos Stats will go here -->
+  </div>
+  <div class="fg" style="padding: 0 20px 10px;">
+    <input class="fi" type="text" id="g-search" placeholder="🔍 Buscar pessoa..." oninput="renderGastos()">
+  </div>
+  <div class="sec-lbl" id="sec-lbl-gastos"></div>
+  <div class="loans" id="gasto-list"></div>
+</div>
+
+<!-- Add Loan Sheet -->
+<div class="ov" id="ov-add">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title">Novo Empréstimo</div>
+      <button class="close-btn" onclick="closeSheet('ov-add')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="type-tog">
+        <button class="type-btn on" id="tb-parc" onclick="setType('parcelado')">Parcelado</button>
+        <button class="type-btn" id="tb-aber" onclick="setType('aberto')">Em aberto</button>
+      </div>
+      <div class="fg">
+        <label class="fl">Nome do devedor</label>
+        <input class="fi" type="text" id="f-nome" placeholder="Ex: João Silva">
+      </div>
+      <div class="fg">
+        <label class="fl">Valor emprestado (R$)</label>
+        <input class="fi" type="text" inputmode="decimal" id="f-valor" placeholder="R$ 0,00" oninput="moneyMask(this);calcTotal()">
+      </div>
+      <div id="f-parcelado-extra">
+        <div class="row2">
+          <div class="fg">
+            <label class="fl">Nº de parcelas</label>
+            <input class="fi" type="number" inputmode="numeric" id="f-nparc" placeholder="48" oninput="calcTotal()">
+          </div>
+          <div class="fg">
+            <label class="fl">Valor da parcela</label>
+            <input class="fi" type="text" inputmode="decimal" id="f-vparc" placeholder="R$ 0,00" oninput="moneyMask(this);calcTotal()">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Total a receber (calculado)</label>
+          <input class="fi fi-calc" type="text" id="f-total" readonly placeholder="—">
+        </div>
+        <div class="row2">
+          <div class="fg">
+            <label class="fl">Data da 1ª parcela</label>
+            <input class="fi" type="date" id="f-data1">
+          </div>
+          <div class="fg">
+            <label class="fl">Dia de vencimento</label>
+            <input class="fi" type="number" inputmode="numeric" id="f-dia" placeholder="1" min="1" max="31">
+          </div>
+        </div>
+      </div>
+      <div id="f-aberto-extra" style="display:none">
+        <div class="fg">
+          <label class="fl">Data do empréstimo</label>
+          <input class="fi" type="date" id="f-dataemp">
+        </div>
+        <div class="fg">
+          <label class="fl">Observações (opcional)</label>
+          <textarea class="fta" id="f-obs" placeholder="Ex: sem juros, combinado pagar quando puder..."></textarea>
+        </div>
+      </div>
+      <button class="btn-p" onclick="saveLoan()">Salvar empréstimo</button>
+      <button class="btn-s" onclick="closeSheet('ov-add')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Sheet -->
+<div class="ov" id="ov-detail">
+  <div class="sheet" id="detail-sheet">
+    <div class="handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title" id="det-title">Detalhes</div>
+      <button class="close-btn" onclick="closeSheet('ov-detail')">✕</button>
+    </div>
+    <div id="det-body"></div>
+  </div>
+</div>
+
+<!-- Add Payment Sheet -->
+<div class="ov" id="ov-pay">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title" id="pay-title">Registrar pagamento</div>
+      <button class="close-btn" onclick="closeSheet('ov-pay')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="fg">
+        <label class="fl">Data do pagamento</label>
+        <input class="fi" type="date" id="p-data">
+      </div>
+      <div class="fg">
+        <label class="fl">Valor recebido (R$)</label>
+        <input class="fi" type="text" inputmode="decimal" id="p-valor" placeholder="R$ 0,00" oninput="moneyMask(this)">
+      </div>
+      <div class="fg">
+        <label class="fl">Observação (opcional)</label>
+        <input class="fi" type="text" id="p-obs" placeholder="Ex: Parcela 3, Pix recebido...">
+      </div>
+      <button class="btn-p" onclick="savePayment()">Confirmar pagamento</button>
+      <button class="btn-s" onclick="closeSheet('ov-pay')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Gasto Pessoa Sheet -->
+<div class="ov" id="ov-add-gasto">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title" id="add-gasto-title">Novo Cartão de Gastos</div>
+      <button class="close-btn" onclick="closeSheet('ov-add-gasto')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="fg">
+        <label class="fl">Nome da pessoa</label>
+        <input class="fi" type="text" id="g-nome" placeholder="Ex: Rosana">
+      </div>
+      <button class="btn-p" onclick="saveGastoPessoa()">Salvar cartão</button>
+      <button class="btn-s" onclick="closeSheet('ov-add-gasto')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gasto Detail Sheet -->
+<div class="ov" id="ov-gasto-detail">
+  <div class="sheet" id="gasto-detail-sheet">
+    <div class="handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title" id="g-det-title">Detalhes</div>
+      <button class="close-btn" onclick="closeSheet('ov-gasto-detail')">✕</button>
+    </div>
+    <div id="g-det-body"></div>
+  </div>
+</div>
+
+<!-- Add Despesa Sheet -->
+<div class="ov" id="ov-add-despesa">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title" id="d-title">Nova Despesa</div>
+      <button class="close-btn" onclick="closeSheet('ov-add-despesa')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="fg">
+        <label class="fl">Descrição</label>
+        <input class="fi" type="text" id="d-desc" placeholder="Ex: Mercado">
+      </div>
+      <div class="fg">
+        <label class="fl">Valor (R$)</label>
+        <input class="fi" type="text" inputmode="decimal" id="d-valor" placeholder="R$ 0,00" oninput="moneyMask(this)">
+      </div>
+      <div class="row2">
+        <div class="fg">
+          <label class="fl">Data</label>
+          <input class="fi" type="date" id="d-data">
+        </div>
+        <div class="fg">
+          <label class="fl">Parcelas (opcional)</label>
+          <input class="fi" type="text" id="d-parc" placeholder="Ex: 1/10">
+        </div>
+      </div>
+      <button class="btn-p" onclick="saveDespesa()">Salvar despesa</button>
+      <button class="btn-s" onclick="closeSheet('ov-add-despesa')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="conf-ov" id="conf-ov">
+  <div class="conf-box">
+    <div class="conf-t" id="conf-t">Confirmar</div>
+    <div class="conf-s" id="conf-s"></div>
+    <div class="conf-acts">
+      <button class="conf-cancel" onclick="closeConf()">Cancelar</button>
+      <button class="conf-ok" id="conf-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="ov" id="ov-settings">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title">Configurações</div>
+      <button class="close-btn" onclick="closeSheet('ov-settings')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="set-section">Seus dados</div>
+      <div class="set-item" onclick="exportBackup()">
+        <div class="set-ico grn">💾</div>
+        <div class="set-info">
+          <div class="set-name">Exportar backup</div>
+          <div class="set-desc">Baixe todos os seus dados como arquivo JSON</div>
+        </div>
+        <div class="set-arrow">›</div>
+      </div>
+      <div class="set-item" onclick="document.getElementById('import-file').click()">
+        <div class="set-ico blu">📂</div>
+        <div class="set-info">
+          <div class="set-name">Importar backup</div>
+          <div class="set-desc">Restaure dados de um arquivo de backup</div>
+        </div>
+        <div class="set-arrow">›</div>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
+      <div id="last-backup" style="font-size:12px;color:var(--text2);text-align:center;margin-top:6px;padding:8px 0"></div>
+      <div class="div"></div>
+      <div class="set-section">Zona de perigo</div>
+      <div class="set-item" onclick="clearAllData()">
+        <div class="set-ico red">🗑️</div>
+        <div class="set-info">
+          <div class="set-name" style="color:var(--red)">Apagar todos os dados</div>
+          <div class="set-desc">Remove permanentemente todos os empréstimos</div>
+        </div>
+        <div class="set-arrow">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────────
+let loans = [];
+let gastosData = [];
+let currentView = 'loans'; // 'loans' or 'gastos'
+let selId = null;
+let curType = 'parcelado';
+let curFilter = 'todos';
+let confCb = null;
+let editId = null;
+
+function load() {
+  try { loans = JSON.parse(localStorage.getItem('emp_v2') || '[]'); } catch(e) { loans = []; }
+  try { gastosData = JSON.parse(localStorage.getItem('emp_gastos') || '[]'); } catch(e) { gastosData = []; }
+}
+function save() { 
+  localStorage.setItem('emp_v2', JSON.stringify(loans)); 
+  localStorage.setItem('emp_gastos', JSON.stringify(gastosData));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ── Formatting ────────────────────────────────────────────────────────
+function R(v) {
+  return 'R$\u00a0' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function toMoney(v) {
+  return 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function parseMoney(str) {
+  if (!str) return 0;
+  const clean = String(str).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+  return parseFloat(clean) || 0;
+}
+function moneyMask(el) {
+  let v = el.value.replace(/\D/g, '');
+  if (!v) { el.value = ''; return; }
+  v = (parseInt(v, 10) / 100).toFixed(2);
+  el.value = 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function Rk(v) {
+  if (v >= 1000) return 'R$\u00a0' + (v/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}) + 'k';
+  return R(v);
+}
+function fDate(s) {
+  if (!s) return '';
+  const [y,m,d] = s.split('-');
+  return d+'/'+m+'/'+y;
+}
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+function monthsBetween(d1str, d2) {
+  const d1 = new Date(d1str+'T12:00:00');
+  return (d2.getFullYear()-d1.getFullYear())*12 + (d2.getMonth()-d1.getMonth());
+}
+
+// ── Loan stats ────────────────────────────────────────────────────────
+function stats(loan) {
+  const totalPago = loan.pagamentos.reduce((s,p)=>s+p.valor, 0);
+  if (loan.type === 'parcelado') {
+    const tar = loan.totalAReceber;
+    const np = loan.pagamentos.length;
+    const now = new Date();
+    const diasMes = now.getDate();
+    const venc = loan.vencimentoDia || 1;
+    const meses = monthsBetween(loan.dataInicio, now);
+    const esperado = Math.min(loan.totalParcelas, diasMes >= venc ? meses+1 : meses);
+    const isQ = np >= loan.totalParcelas || totalPago >= tar;
+    const isA = !isQ && np < esperado;
+    return {
+      totalPago, restante: Math.max(0, tar-totalPago),
+      pct: tar > 0 ? Math.min(100, totalPago/tar*100) : 0,
+      parcelasPagas: np, totalParcelas: loan.totalParcelas,
+      status: isQ ? 'quitado' : isA ? 'atrasado' : 'ativo',
+      nextParcel: np+1,
+    };
+  } else {
+    const ev = loan.valorEmprestado;
+    const isQ = totalPago >= ev;
+    return {
+      totalPago, restante: Math.max(0, ev-totalPago),
+      pct: ev > 0 ? Math.min(100, totalPago/ev*100) : 0,
+      status: isQ ? 'quitado' : 'ativo',
+    };
+  }
+}
+
+function globalStats() {
+  let emp=0, rec=0, rest=0, at=0, at2=0;
+  for (const l of loans) {
+    emp += l.valorEmprestado;
+    const s = stats(l);
+    rec += s.totalPago; rest += s.restante;
+    if (s.status === 'atrasado') at++;
+    if (s.status === 'ativo' || s.status === 'atrasado') at2++;
+  }
+  return {emp, rec, rest, at, ativos:at2};
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function render() {
+  const gs = globalStats();
+  // header
+  const now = new Date();
+  document.getElementById('hdr-date').textContent = now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('hdr-badge').textContent = gs.ativos + (gs.ativos===1?' ativo':' ativos');
+
+  // stats
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-lbl">Total emprestado</div><div class="stat-val b">${Rk(gs.emp)}</div></div>
+    <div class="stat"><div class="stat-lbl">A receber</div><div class="stat-val g">${Rk(gs.rest)}</div></div>
+    <div class="stat"><div class="stat-lbl">Já recebido</div><div class="stat-val">${Rk(gs.rec)}</div></div>
+    <div class="stat"><div class="stat-lbl">Atrasados</div><div class="stat-val r">${gs.at}</div></div>
+  `;
+
+  // list
+  const filtered = loans.filter(l => curFilter === 'todos' || stats(l).status === curFilter);
+  const lbl = document.getElementById('sec-lbl');
+  lbl.textContent = filtered.length + (filtered.length===1?' empréstimo':' empréstimos');
+
+  const list = document.getElementById('loan-list');
+  if (loans.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-ico">💰</div><div class="empty-t">Nenhum empréstimo ainda</div><div class="empty-s">Toque no botão + abaixo para registrar seu primeiro empréstimo.</div></div>`;
+  } else if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-ico">🔍</div><div class="empty-t">Nenhum resultado</div><div class="empty-s">Não há empréstimos com esse filtro.</div></div>`;
+  } else {
+    list.innerHTML = filtered.map(loan => {
+      const s = stats(loan);
+      const colMap = {ativo:'green', atrasado:'red', quitado:'gray'};
+      const col = colMap[s.status];
+      const statusLabels = {ativo:'Em dia', atrasado:'Atrasado', quitado:'Quitado'};
+      const pillClass = {ativo:'b', atrasado:'r', quitado:'gray'};
+      let progInfo = '';
+      if (loan.type === 'parcelado') {
+        progInfo = `${s.parcelasPagas}/${s.totalParcelas} parcelas`;
+      } else {
+        progInfo = Math.round(s.pct)+'% pago';
+      }
+      const sub = loan.type === 'parcelado'
+        ? `${loan.totalParcelas}x de ${R(loan.valorParcela)}`
+        : `Em aberto · ${R(loan.valorEmprestado)} emprestado`;
+      const progColor = s.status === 'atrasado' ? 'r' : s.status === 'quitado' ? 'a' : 'g';
+      return `<div class="loan-card ${col}" onclick="openDetail('${loan.id}')">
+        <div class="lc-top">
+          <div class="lc-name">${esc(loan.pessoa)}</div>
+          <div class="badge ${loan.type==='parcelado'?'p':'a'}">${loan.type==='parcelado'?'Parcelado':'Em aberto'}</div>
+        </div>
+        <div class="lc-sub">${sub}</div>
+        <div class="prog-bar"><div class="prog-fill ${progColor}" style="width:${s.pct}%"></div></div>
+        <div class="prog-row">
+          <div class="prog-text">${progInfo}</div>
+          <div class="status-pill ${pillClass[s.status]}"><span class="status-dot"></span>${statusLabels[s.status]}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Detail ────────────────────────────────────────────────────────────
+function openDetail(id) {
+  selId = id;
+  renderDetail();
+  openSheet('ov-detail');
+}
+
+function renderDetail() {
+  const loan = loans.find(l=>l.id===selId);
+  if (!loan) return;
+  const s = stats(loan);
+  document.getElementById('det-title').textContent = 'Detalhes';
+
+  const statusMap = {ativo:'Em dia',atrasado:'Atrasado',quitado:'Quitado'};
+  const pcol = {ativo:'b',atrasado:'r',quitado:'gray'};
+  let chipsHtml = '';
+  let infoExtra = '';
+
+  if (loan.type === 'parcelado') {
+    // Chips
+    const chips = [];
+    const now = new Date();
+    const diasMes = now.getDate();
+    const venc = loan.vencimentoDia || 1;
+    const meses = monthsBetween(loan.dataInicio, now);
+    const esperado = Math.min(loan.totalParcelas, diasMes >= venc ? meses+1 : meses);
+    for (let i=1; i<=loan.totalParcelas; i++) {
+      const paid = i <= s.parcelasPagas;
+      const late = !paid && i <= esperado;
+      const cls = paid ? 'paid' : late ? 'late' : 'unpaid';
+      chips.push(`<div class="chip ${cls}">${i}</div>`);
+    }
+    chipsHtml = `
+      <div class="div"></div>
+      <div class="sub-lbl">Parcelas (${s.parcelasPagas}/${loan.totalParcelas} pagas)</div>
+      <div class="chips">${chips.join('')}</div>
+      <div style="display:flex;gap:10px;margin-top:12px;font-size:12px;color:var(--text2)">
+        <span><span style="color:var(--green)">■</span> Pago</span>
+        <span><span style="color:var(--red)">■</span> Atrasado</span>
+        <span><span style="color:var(--text3)">■</span> Pendente</span>
+      </div>`;
+    infoExtra = `
+      <div class="info-i"><div class="info-lbl">Parcela</div><div class="info-val">${loan.totalParcelas}x de ${R(loan.valorParcela)}</div></div>
+      <div class="info-i"><div class="info-lbl">Total combinado</div><div class="info-val">${R(loan.totalAReceber)}</div></div>`;
+  } else {
+    infoExtra = `
+      <div class="info-i"><div class="info-lbl">Data</div><div class="info-val">${fDate(loan.dataEmprestimo)}</div></div>
+      <div class="info-i"><div class="info-lbl">Tipo</div><div class="info-val">Em aberto</div></div>`;
+  }
+
+  const payList = [...loan.pagamentos].reverse().map(p => `
+    <div class="pay-item" id="pi-${p.id}">
+      <div class="pay-left">
+        <div class="pay-lbl">${esc(p.obs||'Pagamento')}</div>
+        <div class="pay-dt">${fDate(p.data)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="pay-val">${R(p.valor)}</div>
+        <button class="pay-del" onclick="confirmDelPayment('${p.id}',this)">×</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('det-body').innerHTML = `
+    <div class="detail-hero">
+      <div class="det-name">${esc(loan.pessoa)}</div>
+      <div class="det-meta">Emprestado em ${fDate(loan.type==='parcelado'?loan.dataInicio:loan.dataEmprestimo)}</div>
+      <div class="big-lbl" style="margin-top:14px">A receber</div>
+      <div class="big-val" style="color:${s.status==='quitado'?'var(--text2)':'var(--green)'}">${R(s.restante)}</div>
+      <div class="info-g">
+        <div class="info-i"><div class="info-lbl">Emprestado</div><div class="info-val">${R(loan.valorEmprestado)}</div></div>
+        <div class="info-i"><div class="info-lbl">Já recebido</div><div class="info-val" style="color:var(--green)">${R(s.totalPago)}</div></div>
+        ${infoExtra}
+        <div class="info-i" style="grid-column:1/-1"><div class="info-lbl">Status</div><div class="status-pill ${pcol[s.status]}" style="margin-top:4px;display:inline-flex"><span class="status-dot"></span>${statusMap[s.status]}</div></div>
+      </div>
+      ${chipsHtml}
+    </div>
+    <div class="sheet-body">
+      ${s.status!=='quitado'?`<button class="btn-p" onclick="openPayForm()">+ Registrar pagamento</button>`:'<div style="text-align:center;padding:16px 0;color:var(--green);font-size:15px;font-weight:600">✓ Empréstimo quitado!</div>'}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <button class="btn-s" onclick="editLoan()" style="margin-top:0">✏️ Editar</button>
+        <button class="btn-s btn-x" onclick="exportLoan('${loan.id}')" style="margin-top:0">📊 Exportar</button>
+      </div>
+      <div class="div"></div>
+      <div class="sub-lbl">Histórico de pagamentos (${loan.pagamentos.length})</div>
+      ${loan.pagamentos.length>0 ? `<div class="pay-list">${payList}</div>` : '<div style="color:var(--text2);font-size:14px;text-align:center;padding:20px 0">Nenhum pagamento registrado ainda.</div>'}
+      <div class="div"></div>
+      <button id="del-loan-btn" class="btn-d" onclick="delLoan()">Excluir este empréstimo</button>
+    </div>`;
+}
+
+// ── Open/close sheets ─────────────────────────────────────────────────
+function openSheet(id) {
+  document.getElementById(id).classList.add('show');
+}
+function closeSheet(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+document.getElementById('ov-add').addEventListener('click', function(e){ if(e.target===this) closeSheet('ov-add'); });
+document.getElementById('ov-detail').addEventListener('click', function(e){ if(e.target===this) closeSheet('ov-detail'); });
+document.getElementById('ov-pay').addEventListener('click', function(e){ if(e.target===this) closeSheet('ov-pay'); });
+document.getElementById('ov-add-gasto').addEventListener('click', function(e){ if(e.target===this) closeSheet('ov-add-gasto'); });
+document.getElementById('ov-gasto-detail').addEventListener('click', function(e){ if(e.target===this) closeSheet('ov-gasto-detail'); });
+document.getElementById('ov-add-despesa').addEventListener('click', function(e){ if(e.target===this) closeSheet('ov-add-despesa'); });
+
+// ── Add form ──────────────────────────────────────────────────────────
+function handleAddClick() {
+  if (currentView === 'loans') {
+    editId = null;
+    document.querySelector('#ov-add .sheet-title').textContent = 'Novo Empréstimo';
+    clearForm();
+    openSheet('ov-add');
+  } else {
+    editId = null;
+    document.getElementById('add-gasto-title').textContent = 'Novo Cartão de Gastos';
+    document.getElementById('g-nome').value = '';
+    openSheet('ov-add-gasto');
+  }
+}
+
+function setType(t) {
+  curType = t;
+  document.getElementById('tb-parc').className = 'type-btn' + (t==='parcelado'?' on':'');
+  document.getElementById('tb-aber').className = 'type-btn' + (t==='aberto'?' on':'');
+  document.getElementById('f-parcelado-extra').style.display = t==='parcelado'?'block':'none';
+  document.getElementById('f-aberto-extra').style.display = t==='aberto'?'block':'none';
+}
+
+function clearForm() {
+  curType = 'parcelado';
+  setType('parcelado');
+  ['f-nome','f-valor','f-nparc','f-vparc','f-total','f-data1','f-dia','f-dataemp','f-obs'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('f-data1').value = todayStr();
+  document.getElementById('f-dataemp').value = todayStr();
+  document.getElementById('f-dia').value = '1';
+  calcTotal();
+}
+
+function calcTotal() {
+  const n = parseFloat(document.getElementById('f-nparc').value) || 0;
+  const v = parseMoney(document.getElementById('f-vparc').value);
+  const el = document.getElementById('f-total');
+  if (n > 0 && v > 0) {
+    el.value = toMoney(n * v);
+  } else {
+    el.value = '';
+  }
+}
+
+function saveLoan() {
+  const nome = document.getElementById('f-nome').value.trim();
+  const valor = parseMoney(document.getElementById('f-valor').value);
+  if (!nome) { alert('Informe o nome do devedor.'); return; }
+  if (!valor || valor <= 0) { alert('Informe o valor emprestado.'); return; }
+
+  let loan;
+  if (editId) {
+    loan = loans.find(l => l.id === editId);
+    if (!loan) return;
+    loan.pessoa = nome;
+    loan.valorEmprestado = valor;
+  } else {
+    loan = { id: uid(), pessoa: nome, valorEmprestado: valor, pagamentos: [] };
+  }
+
+  if (curType === 'parcelado') {
+    const np = parseInt(document.getElementById('f-nparc').value);
+    const vp = parseMoney(document.getElementById('f-vparc').value);
+    const d1 = document.getElementById('f-data1').value;
+    const dia = parseInt(document.getElementById('f-dia').value) || 1;
+    if (!np || np <= 0) { alert('Informe o número de parcelas.'); return; }
+    if (!vp || vp <= 0) { alert('Informe o valor da parcela.'); return; }
+    if (!d1) { alert('Informe a data da 1ª parcela.'); return; }
+    loan.type = 'parcelado';
+    loan.totalParcelas = np;
+    loan.valorParcela = vp;
+    loan.totalAReceber = np * vp;
+    loan.dataInicio = d1;
+    loan.vencimentoDia = dia;
+    delete loan.dataEmprestimo;
+    delete loan.observacoes;
+  } else {
+    const dt = document.getElementById('f-dataemp').value;
+    const obs = document.getElementById('f-obs').value.trim();
+    loan.type = 'aberto';
+    loan.dataEmprestimo = dt || todayStr();
+    loan.observacoes = obs;
+    delete loan.totalParcelas;
+    delete loan.valorParcela;
+    delete loan.totalAReceber;
+    delete loan.dataInicio;
+    delete loan.vencimentoDia;
+  }
+
+  if (!editId) {
+    loans.push(loan);
+  }
+  save();
+  closeSheet('ov-add');
+  render();
+  if (editId && selId === editId) renderDetail();
+  editId = null;
+}
+
+function editLoan() {
+  const loan = loans.find(l => l.id === selId);
+  if (!loan) return;
+  editId = loan.id;
+  
+  document.querySelector('#ov-add .sheet-title').textContent = 'Editar Empréstimo';
+  document.getElementById('f-nome').value = loan.pessoa;
+  document.getElementById('f-valor').value = toMoney(loan.valorEmprestado);
+  
+  setType(loan.type);
+  if (loan.type === 'parcelado') {
+    document.getElementById('f-nparc').value = loan.totalParcelas;
+    document.getElementById('f-vparc').value = toMoney(loan.valorParcela);
+    document.getElementById('f-data1').value = loan.dataInicio;
+    document.getElementById('f-dia').value = loan.vencimentoDia || 1;
+  } else {
+    document.getElementById('f-dataemp').value = loan.dataEmprestimo || todayStr();
+    document.getElementById('f-obs').value = loan.observacoes || '';
+  }
+  calcTotal();
+  closeSheet('ov-detail');
+  openSheet('ov-add');
+}
+
+// ── Payment ───────────────────────────────────────────────────────────
+function openPayForm() {
+  const loan = loans.find(l=>l.id===selId);
+  if (!loan) return;
+  const s = stats(loan);
+  document.getElementById('p-data').value = todayStr();
+  document.getElementById('p-valor').value = loan.type==='parcelado' ? toMoney(loan.valorParcela) : '';
+  document.getElementById('p-obs').value = loan.type==='parcelado' ? `Parcela ${s.nextParcel} de ${loan.totalParcelas}` : '';
+  document.getElementById('pay-title').textContent = loan.type==='parcelado' ? `Parcela ${s.nextParcel} de ${loan.totalParcelas}` : 'Registrar pagamento';
+  openSheet('ov-pay');
+}
+
+function savePayment() {
+  const loan = loans.find(l=>l.id===selId);
+  if (!loan) return;
+  const data = document.getElementById('p-data').value;
+  const valor = parseMoney(document.getElementById('p-valor').value);
+  const obs = document.getElementById('p-obs').value.trim();
+  if (!data) { alert('Informe a data.'); return; }
+  if (!valor || valor <= 0) { alert('Informe o valor.'); return; }
+  const s = stats(loan);
+  loan.pagamentos.push({
+    id: uid(), data, valor,
+    obs: obs || (loan.type==='parcelado' ? `Parcela ${s.nextParcel}` : 'Pagamento'),
+  });
+  save();
+  closeSheet('ov-pay');
+  renderDetail();
+  render();
+}
+
+function confirmDelPayment(pid, btn) {
+  // If already pending, confirm deletion
+  if (btn.classList.contains('pending')) {
+    const loan = loans.find(l=>l.id===selId);
+    if (!loan) return;
+    loan.pagamentos = loan.pagamentos.filter(x=>x.id!==pid);
+    save(); renderDetail(); render();
+    return;
+  }
+  // Reset any other pending buttons
+  document.querySelectorAll('.pay-del.pending').forEach(b=>{
+    b.textContent='×'; b.classList.remove('pending');
+  });
+  // Set this button as pending
+  btn.textContent = 'Confirmar';
+  btn.classList.add('pending');
+  // Auto-reset after 3s if not confirmed
+  setTimeout(()=>{
+    if (btn.classList.contains('pending')) {
+      btn.textContent='×'; btn.classList.remove('pending');
+    }
+  }, 3000);
+}
+
+function delLoan() {
+  const btn = document.getElementById('del-loan-btn');
+  if (!btn) return;
+  if (btn.dataset.pending === '1') {
+    loans = loans.filter(l=>l.id!==selId);
+    save(); closeSheet('ov-detail'); render();
+    return;
+  }
+  btn.dataset.pending = '1';
+  btn.textContent = '⚠️ Toque novamente para confirmar';
+  btn.style.background = 'var(--red)';
+  btn.style.color = '#fff';
+  btn.style.border = 'none';
+  setTimeout(() => {
+    if (btn && btn.dataset.pending === '1') {
+      btn.dataset.pending = '0';
+      btn.textContent = 'Excluir este empréstimo';
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.style.border = '';
+    }
+  }, 3000);
+}
+
+// ── Excel Export ──────────────────────────────────────────────────────
+async function exportLoan(id) {
+  const loan = loans.find(l=>l.id===id);
+  if (!loan) return;
+  const s = stats(loan);
+  const statusMap = {ativo:'Em dia', atrasado:'Atrasado', quitado:'Quitado'};
+  const tipo = loan.type==='parcelado' ? 'Parcelado' : 'Em aberto';
+  const dataInicio = fDate(loan.type==='parcelado' ? loan.dataInicio : loan.dataEmprestimo);
+
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Relatório');
+
+  // Estilos
+  const titleStyle = { font: { size: 14, bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1C2340' } }, alignment: { vertical: 'middle' } };
+  const secStyle = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1C2340' } }, alignment: { vertical: 'middle' } };
+  const thStyle = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2D3A6A' } }, alignment: { vertical: 'middle', horizontal: 'left' } };
+  const lblStyle = { font: { bold: true, color: { argb: 'FF60607A' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F0F6' } }, alignment: { vertical: 'middle' }, border: { top: {style:'thin', color:{argb:'FFDDDDE8'}}, left: {style:'thin', color:{argb:'FFDDDDE8'}}, bottom: {style:'thin', color:{argb:'FFDDDDE8'}}, right: {style:'thin', color:{argb:'FFDDDDE8'}} } };
+  const getValStyle = () => ({ alignment: { vertical: 'middle' }, border: { top: {style:'thin', color:{argb:'FFDDDDE8'}}, left: {style:'thin', color:{argb:'FFDDDDE8'}}, bottom: {style:'thin', color:{argb:'FFDDDDE8'}}, right: {style:'thin', color:{argb:'FFDDDDE8'}} } });
+  const dateStyle = { font: { size: 9, color: { argb: 'FF60607A' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F7FB' } } };
+
+  ws.columns = [ { width: 18 }, { width: 25 }, { width: 20 }, { width: 15 } ];
+
+  // Título
+  const row1 = ws.addRow([`Relatório de Empréstimo — ${loan.pessoa}`]);
+  ws.mergeCells('A1:D1');
+  row1.height = 30;
+  ws.getCell('A1').style = titleStyle;
+
+  // Data
+  const row2 = ws.addRow([`Gerado em ${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}`]);
+  ws.mergeCells('A2:D2');
+  ws.getCell('A2').style = dateStyle;
+
+  ws.addRow([]);
+
+  // Função auxiliar
+  const addInfo = (l1, v1, l2, v2, c1, c2) => {
+    const row = ws.addRow([l1, v1, l2, v2]);
+    row.getCell(1).style = lblStyle;
+    row.getCell(2).style = getValStyle();
+    row.getCell(3).style = lblStyle;
+    row.getCell(4).style = getValStyle();
+    if (c1) row.getCell(2).font = { color: { argb: c1 }, bold: true };
+    if (c2) row.getCell(4).font = { color: { argb: c2 }, bold: true };
+  };
+
+  addInfo('Devedor', loan.pessoa, 'Tipo', tipo);
+  addInfo('Emprestado', R(loan.valorEmprestado), 'Data início', dataInicio);
+
+  if (loan.type === 'parcelado') {
+    addInfo('Parcelas', `${loan.totalParcelas}x de ${R(loan.valorParcela)}`, 'Total combinado', R(loan.totalAReceber));
+    addInfo('Pagas', `${s.parcelasPagas} de ${loan.totalParcelas}`, 'Status', statusMap[s.status]);
+  } else {
+    const row = ws.addRow(['Status', statusMap[s.status]]);
+    ws.mergeCells(`B${row.number}:D${row.number}`);
+    row.getCell(1).style = lblStyle;
+    row.getCell(2).style = getValStyle();
+    row.getCell(3).style = getValStyle();
+    row.getCell(4).style = getValStyle();
+  }
+
+  addInfo('Total recebido', R(s.totalPago), 'A receber', R(s.restante), 'FF09A855', 'FFD93535');
+
+  ws.addRow([]);
+  
+  const rSec = ws.addRow([`Histórico de Pagamentos (${loan.pagamentos.length} registros)`]);
+  ws.mergeCells(`A${rSec.number}:D${rSec.number}`);
+  rSec.height = 25;
+  ws.getCell(`A${rSec.number}`).style = secStyle;
+
+  const rTh = ws.addRow(['Data', 'Valor', 'Observação', 'Nº']);
+  rTh.eachCell(c => c.style = thStyle);
+
+  if (loan.pagamentos.length === 0) {
+    const rEmpty = ws.addRow(['Nenhum pagamento registrado']);
+    ws.mergeCells(`A${rEmpty.number}:D${rEmpty.number}`);
+    rEmpty.getCell(1).font = { italic: true, color: { argb: 'FF999999' } };
+    rEmpty.getCell(1).alignment = { horizontal: 'center' };
+  } else {
+    [...loan.pagamentos].forEach((p, i) => {
+      const r = ws.addRow([fDate(p.data), R(p.valor), p.obs || '—', i + 1]);
+      const bg = i % 2 === 0 ? 'FFFFFFFF' : 'FFF7F7FB';
+      r.eachCell(c => {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+        c.border = getValStyle().border;
+        c.alignment = getValStyle().alignment;
+      });
+    });
+  }
+
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `emprestimo_${loan.pessoa.replace(/\\s+/g,'_')}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+// ── Confirm dialog ────────────────────────────────────────────────────
+function confirm2(title, msg, btnLabel, btnId, cb) {
+  document.getElementById('conf-t').textContent = title;
+  document.getElementById('conf-s').textContent = msg;
+  document.getElementById('conf-ok').textContent = btnLabel;
+  confCb = cb;
+  document.getElementById('conf-ov').classList.add('show');
+}
+function closeConf() { document.getElementById('conf-ov').classList.remove('show'); confCb=null; }
+document.getElementById('conf-ok').onclick = function() { closeConf(); if(confCb) confCb(); };
+document.getElementById('conf-ov').addEventListener('click', function(e){ if(e.target===this) closeConf(); });
+
+// ── Tabs ──────────────────────────────────────────────────────────────
+document.getElementById('tabs').addEventListener('click', function(e) {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  curFilter = tab.dataset.filter;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  render();
+});
+
+// ── Theme ─────────────────────────────────────────────────────────────
+let theme = localStorage.getItem('emp_theme') || 'dark';
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById('theme-btn').textContent = theme === 'dark' ? '🌙' : '☀️';
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#080810' : '#F2F2F7';
+}
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('emp_theme', theme);
+  applyTheme();
+}
+
+// ── Settings overlay close ────────────────────────────────────────────
+document.getElementById('ov-settings').addEventListener('click', function(e){ if(e.target===this) closeSheet('ov-settings'); });
+
+// ── Toast ─────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.className = 'toast ' + (type||'ok');
+  t.innerHTML = (type==='err'?'❌ ':'✅ ') + esc(msg);
+  setTimeout(()=>t.classList.add('show'), 10);
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── Backup & Restore ─────────────────────────────────────────────────
+function exportBackup() {
+  const data = {
+    version: 2,
+    app: 'emprestimos',
+    exportDate: new Date().toISOString(),
+    theme: theme,
+    loans: loans,
+    gastos: gastosData
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `backup_emprestimos_${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  localStorage.setItem('emp_last_backup', new Date().toISOString());
+  updateLastBackup();
+  showToast('Backup exportado com sucesso!');
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.loans || !Array.isArray(data.loans)) {
+        showToast('Arquivo inválido: não contém dados de empréstimos', 'err');
+        return;
+      }
+      
+      const countL = data.loans.length;
+      const countG = (data.gastos && Array.isArray(data.gastos)) ? data.gastos.length : 0;
+      const msg = `Isso irá substituir TODOS os seus dados atuais por ${countL} empréstimo(s) e ${countG} cartão(ões) de gastos do backup.\n\nDeseja continuar?`;
+      if (!window.confirm(msg)) return;
+      loans = data.loans;
+      gastosData = data.gastos || [];
+      if (data.theme) {
+        theme = data.theme;
+        localStorage.setItem('emp_theme', theme);
+        applyTheme();
+      }
+      save();
+      render();
+      renderGastos();
+      showToast('Dados restaurados com sucesso!');
+    } catch(err) {
+      showToast('Erro ao ler o arquivo de backup', 'err');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function clearAllData() {
+  if (loans.length === 0 && gastosData.length === 0) {
+    showToast('Não há dados para apagar', 'err');
+    return;
+  }
+  const msg = `Isso irá APAGAR PERMANENTEMENTE todos os empréstimos e cartões de gastos!\n\nRecomendamos exportar um backup antes.\n\nDigite "APAGAR" para confirmar:`;
+  const resp = window.prompt(msg);
+  if (resp !== 'APAGAR') {
+    if (resp !== null) showToast('Operação cancelada', 'err');
+    return;
+  }
+  loans = [];
+  gastosData = [];
+  save();
+  render();
+  renderGastos();
+  closeSheet('ov-settings');
+  showToast('Todos os dados foram apagados');
+}
+
+function updateLastBackup() {
+  const el = document.getElementById('last-backup');
+  const last = localStorage.getItem('emp_last_backup');
+  if (last) {
+    const d = new Date(last);
+    el.textContent = '💾 Último backup: ' + d.toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  } else {
+    el.textContent = '⚠️ Nenhum backup realizado ainda';
+  }
+}
+
+// ── Gastos Logic ──────────────────────────────────────────────────────
+
+function switchView(view, btn) {
+  currentView = view;
+  document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.top-nav-btn').forEach(el => el.classList.remove('active'));
+  btn.classList.add('active');
+  
+  if (view === 'gastos') {
+    document.getElementById('main-hdr-title').textContent = 'Controle de Gastos';
+    document.getElementById('hdr-badge').style.display = 'none';
+    renderGastos();
+  } else {
+    document.getElementById('main-hdr-title').textContent = 'Empréstimos';
+    document.getElementById('hdr-badge').style.display = 'inline-block';
+    render();
+  }
+}
+
+function calcTotalGastosPessoa(pessoa) {
+  if (!pessoa.despesas) pessoa.despesas = [];
+  return pessoa.despesas.reduce((sum, d) => sum + d.valor, 0);
+}
+
+function renderGastos() {
+  const now = new Date();
+  document.getElementById('hdr-date').textContent = now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  
+  const search = (document.getElementById('g-search').value || '').toLowerCase();
+  
+  let totalGeral = 0;
+  let filtered = [];
+  
+  for (const g of gastosData) {
+    const totalPessoa = calcTotalGastosPessoa(g);
+    totalGeral += totalPessoa;
+    if (search === '' || g.pessoa.toLowerCase().includes(search)) {
+      filtered.push(g);
+    }
+  }
+  
+  filtered.sort((a, b) => calcTotalGastosPessoa(b) - calcTotalGastosPessoa(a));
+  
+  document.getElementById('stats-gastos').innerHTML = `
+    <div class="stat" style="grid-column: 1 / -1"><div class="stat-lbl">Total Acumulado</div><div class="stat-val r">${Rk(totalGeral)}</div></div>
+  `;
+  
+  const lbl = document.getElementById('sec-lbl-gastos');
+  lbl.textContent = filtered.length + (filtered.length === 1 ? ' cartão' : ' cartões');
+  
+  const list = document.getElementById('gasto-list');
+  if (gastosData.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-ico">🛒</div><div class="empty-t">Nenhum cartão ainda</div><div class="empty-s">Toque no botão + abaixo para criar o primeiro cartão de gastos.</div></div>`;
+  } else if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-ico">🔍</div><div class="empty-t">Nenhum resultado</div></div>`;
+  } else {
+    list.innerHTML = filtered.map(g => {
+      const total = calcTotalGastosPessoa(g);
+      const isHigh = total > 1000;
+      const col = isHigh ? 'red' : 'blue';
+      const count = g.despesas ? g.despesas.length : 0;
+      return `<div class="loan-card ${col}" onclick="openGastoDetail('${g.id}')">
+        <div class="lc-top">
+          <div class="lc-name">${esc(g.pessoa)}</div>
+          <div class="badge p">${count} despesa${count!==1?'s':''}</div>
+        </div>
+        <div style="font-size:18px;font-weight:700;color:var(--${col});margin-top:8px">${R(total)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function saveGastoPessoa() {
+  const nome = document.getElementById('g-nome').value.trim();
+  if (!nome) { alert('Informe o nome da pessoa.'); return; }
+  
+  if (editId) {
+    const g = gastosData.find(x => x.id === editId);
+    if (g) g.pessoa = nome;
+  } else {
+    const g = { id: uid(), pessoa: nome, despesas: [] };
+    gastosData.push(g);
+  }
+  
+  save();
+  closeSheet('ov-add-gasto');
+  renderGastos();
+  if (editId && selId === editId) renderGastoDetail();
+  editId = null;
+}
+
+function editGastoPessoa() {
+  const g = gastosData.find(x => x.id === selId);
+  if (!g) return;
+  editId = g.id;
+  document.getElementById('add-gasto-title').textContent = 'Editar Cartão';
+  document.getElementById('g-nome').value = g.pessoa;
+  closeSheet('ov-gasto-detail');
+  openSheet('ov-add-gasto');
+}
+
+function openGastoDetail(id) {
+  selId = id;
+  renderGastoDetail();
+  openSheet('ov-gasto-detail');
+}
+
+function renderGastoDetail() {
+  const g = gastosData.find(x => x.id === selId);
+  if (!g) return;
+  
+  document.getElementById('g-det-title').textContent = 'Detalhes';
+  const total = calcTotalGastosPessoa(g);
+  
+  const despesasList = [...(g.despesas||[])].reverse().map(d => `
+    <div class="pay-item" id="d-${d.id}">
+      <div class="pay-left">
+        <div class="pay-lbl">${esc(d.descricao)} ${d.parcelas ? `<span class="badge p" style="margin-left:4px">${esc(d.parcelas)}</span>` : ''}</div>
+        <div class="pay-dt">${fDate(d.data)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="pay-val" style="color:var(--text)">${R(d.valor)}</div>
+        <button class="pay-del" onclick="confirmDelDespesa('${d.id}',this)">×</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('g-det-body').innerHTML = `
+    <div class="detail-hero">
+      <div class="det-name">${esc(g.pessoa)}</div>
+      <div class="big-lbl" style="margin-top:14px">Total Gasto</div>
+      <div class="big-val" style="color:var(--red)">${R(total)}</div>
+    </div>
+    <div class="sheet-body">
+      <button class="btn-p" onclick="openAddDespesa()" style="margin-bottom:8px">+ Adicionar despesa</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <button class="btn-s" onclick="editGastoPessoa()" style="margin-top:0">✏️ Editar Nome</button>
+        <button class="btn-s btn-x" onclick="exportGasto('${g.id}')" style="margin-top:0">📊 Exportar</button>
+      </div>
+      <div class="div"></div>
+      <div class="sub-lbl">Histórico de despesas (${g.despesas.length})</div>
+      ${g.despesas.length > 0 ? `<div class="pay-list">${despesasList}</div>` : '<div style="color:var(--text2);font-size:14px;text-align:center;padding:20px 0">Nenhuma despesa registrada.</div>'}
+      <div class="div"></div>
+      <button id="del-gasto-btn" class="btn-d" onclick="delGastoPessoa()">Excluir este cartão</button>
+    </div>`;
+}
+
+function openAddDespesa() {
+  document.getElementById('d-desc').value = '';
+  document.getElementById('d-valor').value = '';
+  document.getElementById('d-data').value = todayStr();
+  document.getElementById('d-parc').value = '';
+  openSheet('ov-add-despesa');
+}
+
+function saveDespesa() {
+  const g = gastosData.find(x => x.id === selId);
+  if (!g) return;
+  const desc = document.getElementById('d-desc').value.trim();
+  const valor = parseMoney(document.getElementById('d-valor').value);
+  const data = document.getElementById('d-data').value;
+  const parc = document.getElementById('d-parc').value.trim();
+  
+  if (!desc) { alert('Informe a descrição.'); return; }
+  if (!valor || valor <= 0) { alert('Informe o valor.'); return; }
+  if (!data) { alert('Informe a data.'); return; }
+  
+  if (!g.despesas) g.despesas = [];
+  g.despesas.push({
+    id: uid(), descricao: desc, valor, data, parcelas: parc
+  });
+  
+  save();
+  closeSheet('ov-add-despesa');
+  renderGastoDetail();
+  renderGastos();
+}
+
+function confirmDelDespesa(did, btn) {
+  if (btn.classList.contains('pending')) {
+    const g = gastosData.find(x => x.id === selId);
+    if (!g) return;
+    g.despesas = g.despesas.filter(x => x.id !== did);
+    save(); renderGastoDetail(); renderGastos();
+    return;
+  }
+  document.querySelectorAll('.pay-del.pending').forEach(b => {
+    b.textContent = '×'; b.classList.remove('pending');
+  });
+  btn.textContent = 'Confirmar';
+  btn.classList.add('pending');
+  setTimeout(() => {
+    if (btn.classList.contains('pending')) {
+      btn.textContent = '×'; btn.classList.remove('pending');
+    }
+  }, 3000);
+}
+
+function delGastoPessoa() {
+  const btn = document.getElementById('del-gasto-btn');
+  if (!btn) return;
+  if (btn.dataset.pending === '1') {
+    gastosData = gastosData.filter(x => x.id !== selId);
+    save(); closeSheet('ov-gasto-detail'); renderGastos();
+    return;
+  }
+  btn.dataset.pending = '1';
+  btn.textContent = '⚠️ Toque novamente para confirmar';
+  btn.style.background = 'var(--red)';
+  btn.style.color = '#fff';
+  btn.style.border = 'none';
+  setTimeout(() => {
+    if (btn && btn.dataset.pending === '1') {
+      btn.dataset.pending = '0';
+      btn.textContent = 'Excluir este cartão';
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.style.border = '';
+    }
+  }, 3000);
+}
+
+// ── Excel Export (Gastos) ─────────────────────────────────────────────
+async function exportGasto(id) {
+  const g = gastosData.find(x => x.id === id);
+  if (!g) return;
+  const total = calcTotalGastosPessoa(g);
+
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Gastos');
+
+  const titleStyle = { font: { size: 14, bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1C2340' } }, alignment: { vertical: 'middle' } };
+  const secStyle = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1C2340' } }, alignment: { vertical: 'middle' } };
+  const thStyle = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2D3A6A' } }, alignment: { vertical: 'middle', horizontal: 'left' } };
+  const lblStyle = { font: { bold: true, color: { argb: 'FF60607A' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F0F6' } }, alignment: { vertical: 'middle' }, border: { top: {style:'thin', color:{argb:'FFDDDDE8'}}, left: {style:'thin', color:{argb:'FFDDDDE8'}}, bottom: {style:'thin', color:{argb:'FFDDDDE8'}}, right: {style:'thin', color:{argb:'FFDDDDE8'}} } };
+  const getValStyle = () => ({ alignment: { vertical: 'middle' }, border: { top: {style:'thin', color:{argb:'FFDDDDE8'}}, left: {style:'thin', color:{argb:'FFDDDDE8'}}, bottom: {style:'thin', color:{argb:'FFDDDDE8'}}, right: {style:'thin', color:{argb:'FFDDDDE8'}} } });
+  const dateStyle = { font: { size: 9, color: { argb: 'FF60607A' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F7FB' } } };
+
+  ws.columns = [ { width: 15 }, { width: 30 }, { width: 15 }, { width: 15 } ];
+
+  const row1 = ws.addRow([`Relatório de Gastos — ${g.pessoa}`]);
+  ws.mergeCells('A1:D1');
+  row1.height = 30;
+  ws.getCell('A1').style = titleStyle;
+
+  const row2 = ws.addRow([`Gerado em ${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}`]);
+  ws.mergeCells('A2:D2');
+  ws.getCell('A2').style = dateStyle;
+
+  ws.addRow([]);
+
+  const addInfo = (l1, v1, l2, v2, c1, c2) => {
+    const row = ws.addRow([l1, v1, l2, v2]);
+    row.getCell(1).style = lblStyle;
+    row.getCell(2).style = getValStyle();
+    row.getCell(3).style = lblStyle;
+    row.getCell(4).style = getValStyle();
+    if (c1) row.getCell(2).font = { color: { argb: c1 }, bold: true };
+    if (c2) row.getCell(4).font = { color: { argb: c2 }, bold: true };
+  };
+
+  addInfo('Pessoa', g.pessoa, 'Qtd. Despesas', g.despesas.length.toString());
+  addInfo('Total Acumulado', R(total), '', '', 'FFD93535', null);
+
+  ws.addRow([]);
+  
+  const rSec = ws.addRow([`Histórico de Despesas`]);
+  ws.mergeCells(`A${rSec.number}:D${rSec.number}`);
+  rSec.height = 25;
+  ws.getCell(`A${rSec.number}`).style = secStyle;
+
+  const rTh = ws.addRow(['Data', 'Descrição', 'Valor', 'Parcelas']);
+  rTh.eachCell(c => c.style = thStyle);
+
+  if (g.despesas.length === 0) {
+    const rEmpty = ws.addRow(['Nenhuma despesa registrada']);
+    ws.mergeCells(`A${rEmpty.number}:D${rEmpty.number}`);
+    rEmpty.getCell(1).font = { italic: true, color: { argb: 'FF999999' } };
+    rEmpty.getCell(1).alignment = { horizontal: 'center' };
+  } else {
+    [...g.despesas].reverse().forEach((d, i) => {
+      const r = ws.addRow([fDate(d.data), d.descricao || '—', R(d.valor), d.parcelas || '—']);
+      const bg = i % 2 === 0 ? 'FFFFFFFF' : 'FFF7F7FB';
+      r.eachCell(c => {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+        c.border = getValStyle().border;
+        c.alignment = getValStyle().alignment;
+      });
+    });
+  }
+
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gastos_${g.pessoa.replace(/\s+/g,'_')}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────
+load();
+applyTheme();
+render();
+renderGastos();
+updateLastBackup();
+
+// ── PWA Service Worker ────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
